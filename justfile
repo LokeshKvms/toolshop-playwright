@@ -1,7 +1,27 @@
 set windows-shell := ["cmd.exe", "/c"]
+set dotenv-load
+
+compose := "docker compose -f app/compose.yml"
 
 default:
     @just --list
+
+app-up: app-start app-seed
+
+app-start:
+    {{compose}} up -d --wait --wait-timeout 600
+
+app-seed:
+    {{compose}} exec -T api php artisan migrate:fresh --seed --force
+
+app-down:
+    {{compose}} down -v
+
+app-logs *args:
+    {{compose}} logs {{args}}
+
+app-ps:
+    {{compose}} ps
 
 install:
     npm ci
@@ -25,9 +45,9 @@ test *args:
     npx playwright test {{args}}
 
 test-api:
-    just test --project=api
+    {{just_executable()}} test --project=api
 
 test-ui:
-    just test --project=ui
+    {{just_executable()}} test --project=ui
 
-ci: check test
+ci: check app-up test

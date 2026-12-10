@@ -5,7 +5,7 @@ if (existsSync('.env')) {
 }
 
 export const env = {
-  baseUrl: process.env.BASE_URL ?? 'https://practicesoftwaretesting.com',
-  apiUrl: process.env.API_URL ?? 'https://api.practicesoftwaretesting.com',
+  baseUrl: process.env.BASE_URL ?? 'http://localhost:4200',
+  apiUrl: process.env.API_URL ?? 'http://localhost:8091',
   isCi: Boolean(process.env.CI),
 } as const;
