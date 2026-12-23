@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { expect, test } from '../../src/fixtures';
 
-test('status endpoint reports the running app', async ({ apiContext }) => {
+test('status endpoint reports the running app', { tag: '@TC-0052' }, async ({ apiContext }) => {
   const response = await apiContext.get('/status');
 
   expect(response.status()).toBe(200);

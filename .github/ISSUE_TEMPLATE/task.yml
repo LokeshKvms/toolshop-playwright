@@ -1,0 +1,11 @@
+name: Task
+description: Framework, CI or documentation work
+labels: ['type:task']
+projects: ['LokeshKvms/2']
+body:
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+    validations:
+      required: true

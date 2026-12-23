@@ -1,0 +1,81 @@
+name: Bug report
+description: A defect found in Toolshop
+title: 'Bug: '
+labels: ['type:bug']
+projects: ['LokeshKvms/1']
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - auth
+        - catalog
+        - cart
+        - checkout
+        - admin
+        - platform
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - critical
+        - major
+        - minor
+        - trivial
+    validations:
+      required: true
+  - type: input
+    id: found-in
+    attributes:
+      label: Found in
+      description: Toolshop release and image tag
+      placeholder: sprint5 2.5
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Local Docker
+        - CI
+        - Hosted site
+    validations:
+      required: true
+  - type: input
+    id: test-case
+    attributes:
+      label: Test case
+      description: The test case that covers this, if any
+      placeholder: TC-0001
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Requests, responses, logs or screenshots
+      render: text

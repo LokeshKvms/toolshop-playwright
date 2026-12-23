@@ -7,6 +7,7 @@ import type {
   PostcodeLookup,
 } from '../api/schemas/invoice';
 import type { Toolshop } from '../api/toolshop';
+import { first } from './lists';
 import { withinLength } from './text';
 import { uniqueEmail } from './users';
 
@@ -27,21 +28,54 @@ export function isPlainStockItem(product: Product): boolean {
   );
 }
 
-export async function plainStockItems(api: Toolshop, count: number): Promise<Product[]> {
+export async function findProducts(
+  api: Toolshop,
+  matches: (product: Product) => boolean,
+  count: number,
+): Promise<Product[]> {
   const items: Product[] = [];
   for (let page = 1; items.length < count; page++) {
     const result = await api.products.list({ page }).then((r) => r.ok());
-    items.push(...result.data.filter(isPlainStockItem));
+    items.push(...result.data.filter(matches));
     if (page >= result.last_page) {
       break;
     }
   }
   if (items.length < count) {
     throw new Error(
-      `Only ${String(items.length)} plain stock items found, needed ${String(count)}`,
+      `Only ${String(items.length)} matching products found, needed ${String(count)}`,
     );
   }
   return items.slice(0, count);
+}
+
+export async function findProduct(
+  api: Toolshop,
+  matches: (product: Product) => boolean = () => true,
+): Promise<Product> {
+  return first(await findProducts(api, matches, 1), 'product');
+}
+
+export function plainStockItem(api: Toolshop): Promise<Product> {
+  return findProduct(api, isPlainStockItem);
+}
+
+export async function plainStockPair(api: Toolshop): Promise<[Product, Product]> {
+  const [a, b] = await findProducts(api, isPlainStockItem, 2);
+  if (!a || !b) {
+    throw new Error('Expected two plain stock items');
+  }
+  return [a, b];
+}
+
+export async function canPurchase(api: Toolshop, product: Product): Promise<boolean> {
+  const { id } = await api.carts.create().then((r) => r.ok());
+  const added = await api.carts.addItem(id, product.id, 1);
+  if (!added.response.ok()) {
+    return false;
+  }
+  const checkout = await api.invoices.create(buildInvoice(id));
+  return checkout.response.ok();
 }
 
 export async function cartWith(api: Toolshop, lines: CartLine[]): Promise<string> {
