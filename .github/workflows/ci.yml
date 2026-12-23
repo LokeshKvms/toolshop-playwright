@@ -21,6 +21,7 @@ jobs:
           cache: npm
       - uses: extractions/setup-just@v4
       - run: npm ci
+      - run: cp .env.example .env
       - run: just check
 
   test:
@@ -35,6 +36,7 @@ jobs:
           cache: npm
       - uses: extractions/setup-just@v4
       - run: npm ci
+      - run: cp .env.example .env
       - run: just app-up
       - run: npx playwright install --with-deps chromium
       - run: just test
