@@ -5,3 +5,4 @@ playwright-report/
 blob-report/
 allure-results/
 allure-report/
+test-docs/index.md

@@ -28,7 +28,7 @@ install:
     npm ci
     npx playwright install --with-deps chromium
 
-check: typecheck lint format-check
+check: typecheck lint format-check tc-check
 
 typecheck:
     npx tsc --noEmit
@@ -41,6 +41,15 @@ format:
 
 format-check:
     npx prettier --check .
+
+tc-check:
+    node scripts/tc.ts check
+
+tc-index:
+    node scripts/tc.ts index
+
+tc-new area type +title:
+    node scripts/tc.ts new {{area}} {{type}} {{title}}
 
 test *args:
     npx playwright test {{args}}
