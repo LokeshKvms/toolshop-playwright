@@ -56,8 +56,8 @@ Each test is tagged with a case from [test-docs](test-docs/README.md), and CI ch
 - [x] M0: project setup and CI checks
 - [x] M1: Toolshop in Docker, locally and in CI
 - [x] M2: API clients and API tests
-- [ ] M2.5: test cases and bug tracking on GitHub
-- [ ] M3: page objects and UI journeys
+- [x] M2.5: test cases and bug tracking on GitHub
+- [x] M3: page objects and UI journeys
 - [ ] M4: Allure reports, sharding, GitHub Pages
 - [ ] M5: accessibility, visual and network mocking tests
 - [ ] M6: write-up
