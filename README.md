@@ -78,8 +78,8 @@ tests/ui/            UI tests
 ## Test cases and bugs
 
 - Test cases live in [test-docs](test-docs/README.md), one file per case with a `TC-NNNN` ID. Every automated test is tagged with its case, and CI checks that the two stay in sync. See the [index](test-docs/index.md).
-- Bugs found in Toolshop are filed as issues with the bug form and tracked on the [Toolshop QA board](https://github.com/users/LokeshKvms/projects/1). A test that reproduces an open bug is marked as an expected failure and linked to the issue, so a fix turns CI red until the bug is verified and closed.
-- Work is planned in [milestones](https://github.com/LokeshKvms/toolshop-playwright/milestones), each with a parent issue and sub-issues.
+- Bugs found in Toolshop are filed as issues with the bug form and tracked on the [bugs board](https://github.com/users/LokeshKvms/projects/1). A test that reproduces an open bug is marked as an expected failure and linked to the issue, so a fix turns CI red until the bug is verified and closed.
+- Framework work is one issue per task, grouped by [milestone](https://github.com/LokeshKvms/toolshop-playwright/milestones) and tracked on the [roadmap board](https://github.com/users/LokeshKvms/projects/2).
 
 ## Application under test
 

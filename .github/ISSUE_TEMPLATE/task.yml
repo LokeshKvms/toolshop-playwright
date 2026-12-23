@@ -1,7 +1,7 @@
 name: Task
 description: Framework, CI or documentation work
 labels: ['type:task']
-projects: ['LokeshKvms/1']
+projects: ['LokeshKvms/2']
 body:
   - type: textarea
     id: goal

@@ -32,7 +32,7 @@ body:
     id: found-in
     attributes:
       label: Found in
-      description: Toolshop sprint and image version
+      description: Toolshop release and image tag
       placeholder: sprint5 2.5
     validations:
       required: true

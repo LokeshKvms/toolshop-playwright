@@ -3,22 +3,18 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     labels: ['dependencies']
     commit-message:
       prefix: chore
       include: scope
     groups:
-      playwright:
-        patterns: ['@playwright/*', 'allure*', 'playwright-*']
-      lint-and-format:
-        patterns: ['eslint*', '@eslint/*', 'typescript-eslint', 'prettier', 'typescript']
-      tooling:
+      npm:
         patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     labels: ['dependencies', 'area:ci']
     commit-message:
       prefix: ci
@@ -28,7 +24,7 @@ updates:
   - package-ecosystem: docker-compose
     directory: /app
     schedule:
-      interval: weekly
+      interval: monthly
     labels: ['dependencies']
     commit-message:
       prefix: chore

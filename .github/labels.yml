@@ -1,9 +1,6 @@
 - name: type:bug
   color: 'd73a4a'
   description: Defect in Toolshop
-- name: type:test-gap
-  color: '0e8a16'
-  description: Behaviour that needs a test case
 - name: type:task
   color: '1d76db'
   description: Framework, CI or documentation work
@@ -31,18 +28,6 @@
 - name: area:ci
   color: 'bfdadc'
   description: Workflows and automation
-- name: severity:critical
-  color: 'b60205'
-  description: Blocks a core flow, no workaround
-- name: severity:major
-  color: 'd93f0b'
-  description: Core flow broken or wrong, workaround exists
-- name: severity:minor
-  color: 'fbca04'
-  description: Non-core behaviour wrong
-- name: severity:trivial
-  color: 'fef2c0'
-  description: Cosmetic or inconsistent
 - name: known-bug
   color: '5319e7'
   description: Covered by a test expected to fail until fixed
@@ -52,6 +37,3 @@
 - name: dependencies
   color: '0366d6'
   description: Dependency updates
-- name: milestone
-  color: '000000'
-  description: Parent issue for a roadmap milestone
