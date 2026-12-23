@@ -17,9 +17,7 @@ const caseSchema = z.object({
   title: z.string().min(1),
   area: z.enum(areas),
   type: z.enum(types),
-  priority: z.enum(['high', 'medium', 'low']),
   automation: z.enum(['automated', 'manual', 'planned']),
-  status: z.enum(['active', 'draft', 'retired']),
   bugs: z.array(z.number().int().positive()).default([]),
 });
 
@@ -131,16 +129,13 @@ function renderIndex(cases: TestCase[]): string {
       '',
       `## ${area}`,
       '',
-      '| ID | Title | Type | Priority | Automation | Bugs |',
-      '| --- | --- | --- | --- | --- | --- |',
+      '| ID | Title | Type | Automation | Bugs |',
+      '| --- | --- | --- | --- | --- |',
     );
     for (const c of inArea) {
       const link = relative(dirname(INDEX_FILE), c.file).replaceAll('\\', '/');
       const bugs = c.bugs.map((n) => `[#${String(n)}](${REPO_URL}/issues/${String(n)})`).join(' ');
-      const title = c.status === 'retired' ? `~~${c.title}~~` : c.title;
-      lines.push(
-        `| [${c.id}](${link}) | ${title} | ${c.type} | ${c.priority} | ${c.automation} | ${bugs} |`,
-      );
+      lines.push(`| [${c.id}](${link}) | ${c.title} | ${c.type} | ${c.automation} | ${bugs} |`);
     }
   }
   return `${lines.join('\n')}\n`;
@@ -181,9 +176,6 @@ function check(): void {
     if (c.automation !== 'automated') {
       errors.push(`${where}: ${id} is marked ${c.automation} but has an automated test`);
     }
-    if (c.status === 'retired') {
-      errors.push(`${where}: ${id} is retired`);
-    }
     if (test.expectedToFail && test.issues.length === 0) {
       errors.push(`${where}: expected to fail but links no issue`);
     }
@@ -194,7 +186,7 @@ function check(): void {
     }
   }
   for (const c of cases) {
-    if (c.automation === 'automated' && c.status !== 'retired' && !automatedIds.has(c.id)) {
+    if (c.automation === 'automated' && !automatedIds.has(c.id)) {
       errors.push(`${c.id}: marked automated but no test is tagged @${c.id}`);
     }
   }
@@ -216,34 +208,19 @@ function writeIndex(): void {
 }
 
 function create(area: string, type: string, title: string): void {
-  const meta = caseSchema.parse({
-    id: 'TC-0000',
+  const highest = readCases().reduce((max, c) => Math.max(max, Number(c.id.slice(3))), 0);
+  const front = {
+    id: `TC-${String(highest + 1).padStart(4, '0')}`,
     title,
     area,
     type,
-    priority: 'medium',
     automation: 'planned',
-    status: 'draft',
-    bugs: [],
-  });
-  const highest = readCases().reduce((max, c) => Math.max(max, Number(c.id.slice(3))), 0);
-  meta.id = `TC-${String(highest + 1).padStart(4, '0')}`;
-  const file = join(CASES_DIR, meta.area, `${meta.id}.md`);
+  };
+  caseSchema.parse(front);
+  const file = join(CASES_DIR, area, `${front.id}.md`);
   mkdirSync(dirname(file), { recursive: true });
-  const body = [
-    '## Preconditions',
-    '',
-    '- ',
-    '',
-    '## Steps',
-    '',
-    '1. ',
-    '',
-    '## Expected',
-    '',
-    '- ',
-  ];
-  writeFileSync(file, `---\n${stringify(meta).trimEnd()}\n---\n\n${body.join('\n')}\n`);
+  const body = ['## Steps', '', '1. ', '', '## Expected', '', '- '];
+  writeFileSync(file, `---\n${stringify(front).trimEnd()}\n---\n\n${body.join('\n')}\n`);
   writeIndex();
   console.log(`Created ${file}`);
 }
