@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('home page lists products', async ({ page }) => {
+test('home page lists products', { tag: '@TC-0039' }, async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(/Practice Software Testing/i);

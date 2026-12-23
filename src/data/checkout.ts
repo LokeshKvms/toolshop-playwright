@@ -27,21 +27,55 @@ export function isPlainStockItem(product: Product): boolean {
   );
 }
 
-export async function plainStockItems(api: Toolshop, count: number): Promise<Product[]> {
+export async function findProducts(
+  api: Toolshop,
+  matches: (product: Product) => boolean,
+  count: number,
+): Promise<Product[]> {
   const items: Product[] = [];
   for (let page = 1; items.length < count; page++) {
     const result = await api.products.list({ page }).then((r) => r.ok());
-    items.push(...result.data.filter(isPlainStockItem));
+    items.push(...result.data.filter(matches));
     if (page >= result.last_page) {
       break;
     }
   }
   if (items.length < count) {
     throw new Error(
-      `Only ${String(items.length)} plain stock items found, needed ${String(count)}`,
+      `Only ${String(items.length)} matching products found, needed ${String(count)}`,
     );
   }
   return items.slice(0, count);
+}
+
+export async function findProduct(
+  api: Toolshop,
+  matches: (product: Product) => boolean,
+): Promise<Product> {
+  const [product] = await findProducts(api, matches, 1);
+  if (!product) {
+    throw new Error('No matching product found');
+  }
+  return product;
+}
+
+export function plainStockItems(api: Toolshop, count: number): Promise<Product[]> {
+  return findProducts(api, isPlainStockItem, count);
+}
+
+export async function canPurchase(api: Toolshop, product: Product): Promise<boolean> {
+  await api.products.get(product.id).then((r) => r.ok());
+  const { id } = await api.carts.create().then((r) => r.ok());
+  const added = await api.carts.addItem(id, product.id, 1);
+  if (!added.response.ok()) {
+    const body = JSON.stringify(await added.json());
+    if (body.includes('product_id')) {
+      throw new Error(`Cart rejected the product id itself, not the purchase: ${body}`);
+    }
+    return false;
+  }
+  const checkout = await api.invoices.create(buildInvoice(id));
+  return checkout.response.ok();
 }
 
 export async function cartWith(api: Toolshop, lines: CartLine[]): Promise<string> {

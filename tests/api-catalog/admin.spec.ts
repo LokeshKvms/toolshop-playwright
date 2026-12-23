@@ -14,7 +14,7 @@ async function createProduct(api: Toolshop) {
 test.describe.configure({ mode: 'serial' });
 
 test.describe('product deletion', () => {
-  test('is allowed for an admin', async ({ api, adminApi }) => {
+  test('is allowed for an admin', { tag: '@TC-0049' }, async ({ api, adminApi }) => {
     const product = await createProduct(api);
 
     const result = await adminApi.products.delete(product.id);
@@ -23,20 +23,24 @@ test.describe('product deletion', () => {
     await expect(await api.products.get(product.id)).toHaveStatus(404);
   });
 
-  test('is forbidden for a customer', async ({ api, customerApi, adminApi }) => {
-    const product = await createProduct(api);
+  test(
+    'is forbidden for a customer',
+    { tag: '@TC-0050' },
+    async ({ api, customerApi, adminApi }) => {
+      const product = await createProduct(api);
 
-    try {
-      const result = await customerApi.products.delete(product.id);
+      try {
+        const result = await customerApi.products.delete(product.id);
 
-      await expect(result).toHaveStatus(403);
-      await expect(await api.products.get(product.id)).toHaveStatus(200);
-    } finally {
-      await adminApi.products.delete(product.id);
-    }
-  });
+        await expect(result).toHaveStatus(403);
+        await expect(await api.products.get(product.id)).toHaveStatus(200);
+      } finally {
+        await adminApi.products.delete(product.id);
+      }
+    },
+  );
 
-  test('requires a signed in user', async ({ api, adminApi }) => {
+  test('requires a signed in user', { tag: '@TC-0051' }, async ({ api, adminApi }) => {
     const product = await createProduct(api);
 
     try {
