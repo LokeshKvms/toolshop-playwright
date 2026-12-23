@@ -1,3 +1,4 @@
+import type { Toolshop } from '../../src/api/toolshop';
 import { validationErrorSchema } from '../../src/api/schemas/common';
 import { knownBug } from '../../src/config/links';
 import {
@@ -9,16 +10,13 @@ import {
   cartWith,
   expectedSubtotal,
   findProduct,
-  plainStockItems,
+  plainStockPair,
   type CartLine,
 } from '../../src/data/checkout';
 import { expect, test } from '../../src/fixtures';
 
-async function twoLineCart(api: Parameters<typeof plainStockItems>[0]) {
-  const [first, second] = await plainStockItems(api, 2);
-  if (!first || !second) {
-    throw new Error('Expected two products');
-  }
+async function twoLineCart(api: Toolshop) {
+  const [first, second] = await plainStockPair(api);
   const lines: CartLine[] = [
     { product: first, quantity: 2 },
     { product: second, quantity: 1 },

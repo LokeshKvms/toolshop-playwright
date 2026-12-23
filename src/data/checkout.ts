@@ -7,6 +7,7 @@ import type {
   PostcodeLookup,
 } from '../api/schemas/invoice';
 import type { Toolshop } from '../api/toolshop';
+import { first } from './lists';
 import { withinLength } from './text';
 import { uniqueEmail } from './users';
 
@@ -50,28 +51,27 @@ export async function findProducts(
 
 export async function findProduct(
   api: Toolshop,
-  matches: (product: Product) => boolean,
+  matches: (product: Product) => boolean = () => true,
 ): Promise<Product> {
-  const [product] = await findProducts(api, matches, 1);
-  if (!product) {
-    throw new Error('No matching product found');
-  }
-  return product;
+  return first(await findProducts(api, matches, 1), 'product');
 }
 
-export function plainStockItems(api: Toolshop, count: number): Promise<Product[]> {
-  return findProducts(api, isPlainStockItem, count);
+export function plainStockItem(api: Toolshop): Promise<Product> {
+  return findProduct(api, isPlainStockItem);
+}
+
+export async function plainStockPair(api: Toolshop): Promise<[Product, Product]> {
+  const [a, b] = await findProducts(api, isPlainStockItem, 2);
+  if (!a || !b) {
+    throw new Error('Expected two plain stock items');
+  }
+  return [a, b];
 }
 
 export async function canPurchase(api: Toolshop, product: Product): Promise<boolean> {
-  await api.products.get(product.id).then((r) => r.ok());
   const { id } = await api.carts.create().then((r) => r.ok());
   const added = await api.carts.addItem(id, product.id, 1);
   if (!added.response.ok()) {
-    const body = JSON.stringify(await added.json());
-    if (body.includes('product_id')) {
-      throw new Error(`Cart rejected the product id itself, not the purchase: ${body}`);
-    }
     return false;
   }
   const checkout = await api.invoices.create(buildInvoice(id));

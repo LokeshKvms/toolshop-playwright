@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { productPageSchema, productSchema } from '../../src/api/schemas/catalog';
 import { messageSchema } from '../../src/api/schemas/common';
 import { knownBug } from '../../src/config/links';
+import { findProduct } from '../../src/data/checkout';
+import { first } from '../../src/data/lists';
 import { expect, test } from '../../src/fixtures';
 
 test.describe('product listing', () => {
@@ -23,26 +25,21 @@ test.describe('product listing', () => {
   });
 
   test('filters by category', { tag: '@TC-0029' }, async ({ api }) => {
-    const { data } = await api.products.list().then((r) => r.ok());
-    const category = data[0]?.category;
-    expect(category).toBeDefined();
+    const { category } = await findProduct(api);
 
-    const filtered = await api.products
-      .list({ by_category: category?.id ?? '' })
-      .then((r) => r.ok());
+    const filtered = await api.products.list({ by_category: category.id }).then((r) => r.ok());
 
     expect(filtered.total).toBeGreaterThan(0);
-    expect(filtered.data.every((p) => p.category.id === category?.id)).toBe(true);
+    expect(filtered.data.every((p) => p.category.id === category.id)).toBe(true);
   });
 
   test('filters by brand', { tag: '@TC-0030' }, async ({ api }) => {
-    const [brand] = await api.brands.list().then((r) => r.ok());
-    expect(brand).toBeDefined();
+    const brand = first(await api.brands.list().then((r) => r.ok()), 'brand');
 
-    const filtered = await api.products.list({ by_brand: brand?.id ?? '' }).then((r) => r.ok());
+    const filtered = await api.products.list({ by_brand: brand.id }).then((r) => r.ok());
 
     expect(filtered.total).toBeGreaterThan(0);
-    expect(filtered.data.every((p) => p.brand.id === brand?.id)).toBe(true);
+    expect(filtered.data.every((p) => p.brand.id === brand.id)).toBe(true);
   });
 
   for (const direction of ['asc', 'desc'] as const) {
@@ -93,12 +90,10 @@ test.fail(
   'search and related results use the listing product shape',
   { tag: '@TC-0055', annotation: knownBug(3) },
   async ({ api }) => {
-    const { data } = await api.products.list().then((r) => r.ok());
-    const product = data[0];
-    expect(product).toBeDefined();
+    const product = await findProduct(api);
 
-    const search = await (await api.products.search(product?.name ?? '')).json();
-    const related = await (await api.products.related(product?.id ?? '')).json();
+    const search = await (await api.products.search(product.name)).json();
+    const related = await (await api.products.related(product.id)).json();
 
     expect(productPageSchema.safeParse(search).success).toBe(true);
     expect(z.array(productSchema).safeParse(related).success).toBe(true);
@@ -107,17 +102,15 @@ test.fail(
 
 test.describe('product details', () => {
   test('match the listing and include specs', { tag: '@TC-0036' }, async ({ api }) => {
-    const { data } = await api.products.list().then((r) => r.ok());
-    const listed = data[0];
-    expect(listed).toBeDefined();
+    const listed = await findProduct(api);
 
-    const detail = await api.products.get(listed?.id ?? '').then((r) => r.ok());
+    const detail = await api.products.get(listed.id).then((r) => r.ok());
 
     expect(detail).toMatchObject({
-      id: listed?.id,
-      name: listed?.name,
-      price: listed?.price,
-      brand: listed?.brand,
+      id: listed.id,
+      name: listed.name,
+      price: listed.price,
+      brand: listed.brand,
     });
     expect(detail.specs.length).toBeGreaterThan(0);
     expect(detail.specs.every((spec) => spec.product_id === detail.id)).toBe(true);
@@ -127,15 +120,13 @@ test.describe('product details', () => {
     'related products are from the same category and exclude the product',
     { tag: '@TC-0037' },
     async ({ api }) => {
-      const { data } = await api.products.list().then((r) => r.ok());
-      const product = data[0];
-      expect(product).toBeDefined();
+      const product = await findProduct(api);
 
-      const related = await api.products.related(product?.id ?? '').then((r) => r.ok());
+      const related = await api.products.related(product.id).then((r) => r.ok());
 
       expect(related.length).toBeGreaterThan(0);
-      expect(related.map((p) => p.id)).not.toContain(product?.id);
-      expect(related.every((p) => p.category.id === product?.category.id)).toBe(true);
+      expect(related.map((p) => p.id)).not.toContain(product.id);
+      expect(related.every((p) => p.category.id === product.category.id)).toBe(true);
     },
   );
 
