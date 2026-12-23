@@ -1,0 +1,83 @@
+import { test as base, type APIRequestContext } from '@playwright/test';
+import { UsersClient } from '../api/clients/users';
+import type { Credentials, RegisteredUser } from '../api/schemas/user';
+import { Session } from '../api/session';
+import { Toolshop } from '../api/toolshop';
+import { env } from '../config/env';
+import { buildUser } from '../data/users';
+
+export interface Account extends Credentials {
+  user: RegisteredUser;
+}
+
+interface WorkerFixtures {
+  apiContext: APIRequestContext;
+  customerAccount: Account;
+  customerSession: Session;
+  adminSession: Session;
+}
+
+interface TestFixtures {
+  api: Toolshop;
+  customerApi: Toolshop;
+  adminApi: Toolshop;
+  registerCustomer: () => Promise<{ account: Account; api: Toolshop }>;
+}
+
+export const test = base.extend<TestFixtures, WorkerFixtures>({
+  apiContext: [
+    async ({ playwright }, use) => {
+      const context = await playwright.request.newContext({ baseURL: env.apiUrl });
+      await use(context);
+      await context.dispose();
+    },
+    { scope: 'worker' },
+  ],
+
+  customerAccount: [
+    async ({ apiContext }, use) => {
+      const newUser = buildUser();
+      const user = await new UsersClient(apiContext).register(newUser).then((r) => r.ok());
+      await use({ email: newUser.email, password: newUser.password, user });
+    },
+    { scope: 'worker' },
+  ],
+
+  customerSession: [
+    async ({ apiContext, customerAccount }, use) => {
+      await use(new Session(new UsersClient(apiContext), customerAccount));
+    },
+    { scope: 'worker' },
+  ],
+
+  adminSession: [
+    async ({ apiContext }, use) => {
+      await use(new Session(new UsersClient(apiContext), env.users.admin));
+    },
+    { scope: 'worker' },
+  ],
+
+  api: async ({ apiContext }, use) => {
+    await use(new Toolshop(apiContext));
+  },
+
+  customerApi: async ({ apiContext, customerSession }, use) => {
+    await use(new Toolshop(apiContext, customerSession.accessToken));
+  },
+
+  adminApi: async ({ apiContext, adminSession }, use) => {
+    await use(new Toolshop(apiContext, adminSession.accessToken));
+  },
+
+  registerCustomer: async ({ apiContext }, use) => {
+    await use(async () => {
+      const newUser = buildUser();
+      const user = await new UsersClient(apiContext).register(newUser).then((r) => r.ok());
+      const account = { email: newUser.email, password: newUser.password, user };
+      const session = new Session(new UsersClient(apiContext), account);
+      return { account, api: new Toolshop(apiContext, session.accessToken) };
+    });
+  },
+});
+
+export { expect } from './expect';
