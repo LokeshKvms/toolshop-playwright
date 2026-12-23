@@ -49,6 +49,28 @@ just test
 
 Point `BASE_URL` and `API_URL` at the hosted site to run without Docker.
 
+## Project layout
+
+```
+app/                 Toolshop compose file and nginx config
+src/api/             typed API clients, response schemas and token handling
+src/data/            test data builders
+src/fixtures/        Playwright fixtures and custom matchers
+src/auth/            saved browser sessions
+tests/setup/         signs in once and saves sessions for UI tests
+tests/api/           API tests, safe to run fully in parallel
+tests/api-catalog/   tests that change the shared catalog
+tests/ui/            UI tests
+```
+
+## How the tests are organised
+
+- Every API response is checked against a zod schema, which also provides the TypeScript types. A field that changes type or disappears fails the test that touched it.
+- Each worker registers its own customer, so tests never share carts, invoices or profiles.
+- Login tokens expire after five minutes, so sessions renew them shortly before they run out.
+- UI tests start already signed in, using sessions saved by the setup project.
+- Tests that change the shared catalog run on their own after everything else. Deleting a product clears the app cache, and concurrent product reads can fail while that happens.
+
 ## Application under test
 
 [Practice Software Testing](https://github.com/testsmith-io/practice-software-testing) is made by Testsmith and is subject to its own licence. This repo does not include its source; it only runs the public Docker images locally and in CI.
@@ -57,7 +79,7 @@ Point `BASE_URL` and `API_URL` at the hosted site to run without Docker.
 
 - [x] M0: skeleton, guardrails, smoke tests, CI static checks
 - [x] M1: Toolshop running in Docker locally and in CI
-- [ ] M2: typed API clients and API tests
+- [x] M2: typed API clients and API tests
 - [ ] M3: page objects, fixtures and UI journeys
 - [ ] M4: Allure 3 reporting, sharding, GitHub Pages, Qase
 - [ ] M5: accessibility, visual and network mocking tests
