@@ -1,0 +1,41 @@
+name: Test gap
+description: Behaviour that needs a new or changed test case
+title: 'Test gap: '
+labels: ['type:test-gap']
+projects: ['LokeshKvms/1']
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - auth
+        - catalog
+        - cart
+        - checkout
+        - admin
+        - platform
+    validations:
+      required: true
+  - type: input
+    id: test-case
+    attributes:
+      label: Existing test case
+      description: Leave empty for a new case
+      placeholder: TC-0001
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: Behaviour to cover
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Layer
+      options:
+        - api
+        - ui
+        - e2e
+    validations:
+      required: true
