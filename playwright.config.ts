@@ -16,14 +16,26 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'setup',
+      testDir: './tests/setup',
+      testMatch: /.*\.setup\.ts/,
+      teardown: 'api-catalog',
+    },
+    {
       name: 'api',
       testDir: './tests/api',
-      use: { baseURL: env.apiUrl },
+      dependencies: ['setup'],
     },
     {
       name: 'ui',
       testDir: './tests/ui',
+      dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'api-catalog',
+      testDir: './tests/api-catalog',
+      fullyParallel: false,
     },
   ],
 });
