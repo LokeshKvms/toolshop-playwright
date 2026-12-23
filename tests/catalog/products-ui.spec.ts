@@ -4,6 +4,7 @@ import type { Toolshop } from '../../src/api/toolshop';
 import { findProduct } from '../../src/data/checkout';
 import { first } from '../../src/data/lists';
 import { buildProduct, productName } from '../../src/data/products';
+import { knownBug } from '../../src/config/links';
 import { expect, test } from '../../src/fixtures';
 import { ProductForm, type ProductDetails } from '../../src/pages/admin/product-form';
 import { AdminProductsPage } from '../../src/pages/admin/products-page';
@@ -46,7 +47,7 @@ test.describe('admin product management', () => {
 
   test.fail(
     'an admin can change a price without retyping the stock',
-    { tag: '@TC-0068' },
+    { tag: '@TC-0068', annotation: knownBug(39) },
     async ({ adminPage, api, adminApi }) => {
       const created = await api.products
         .create(buildProduct(await findProduct(api), { stock: 10 }))
