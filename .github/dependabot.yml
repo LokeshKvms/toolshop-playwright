@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ['dependencies']
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      playwright:
+        patterns: ['@playwright/*', 'allure*', 'playwright-*']
+      lint-and-format:
+        patterns: ['eslint*', '@eslint/*', 'typescript-eslint', 'prettier', 'typescript']
+      tooling:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ['dependencies', 'area:ci']
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: docker-compose
+    directory: /app
+    schedule:
+      interval: weekly
+    labels: ['dependencies']
+    commit-message:
+      prefix: chore
+      include: scope
