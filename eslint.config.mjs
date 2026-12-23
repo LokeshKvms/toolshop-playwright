@@ -35,5 +35,9 @@ export default defineConfig([
       'playwright/prefer-web-first-assertions': 'error',
     },
   },
+  {
+    files: ['tests/setup/**/*.ts'],
+    rules: { 'playwright/expect-expect': 'off' },
+  },
   prettier,
 ]);
