@@ -63,7 +63,6 @@ const listedSpecSchema = z.object({
   tests: z.array(
     z.object({
       projectName: z.string(),
-      expectedStatus: z.string(),
       annotations: z.array(z.object({ type: z.string(), description: z.string().optional() })),
     }),
   ),
@@ -101,7 +100,7 @@ function listTests(): ListedTest[] {
           issues: test.annotations
             .filter((a) => a.type === 'issue' && a.description)
             .map((a) => Number(/\/issues\/(\d+)$/.exec(a.description ?? '')?.[1] ?? Number.NaN)),
-          expectedToFail: test.expectedStatus === 'failed',
+          expectedToFail: test.annotations.some((a) => a.type === 'fail'),
         });
       }
     }
