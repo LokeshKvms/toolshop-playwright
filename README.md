@@ -33,7 +33,7 @@ src/api/            API clients, response schemas, token handling
 src/data/           test data builders
 src/fixtures/       Playwright fixtures and custom matchers
 tests/api/          API tests, run fully in parallel
-tests/api-catalog/  tests that change the catalog, run last
+tests/catalog/      tests that change the catalog, run last
 tests/ui/           UI tests
 test-docs/          test cases
 scripts/            test case and label tooling
@@ -44,7 +44,7 @@ scripts/            test case and label tooling
 - Every response is parsed with a zod schema, which also gives the types. A missing or retyped field fails the test that read it.
 - Each worker registers its own customer, so tests never share carts or invoices.
 - Tokens last five minutes and are renewed shortly before they expire.
-- UI tests start signed in from sessions saved by the setup project.
+- Signed-in UI tests get a token for their own customer before the app loads, so they never use the login form or share an account.
 - Deleting a product flushes the app cache, and listings running at that moment can fail ([#4](https://github.com/LokeshKvms/toolshop-playwright/issues/4)). Tests that change the catalog therefore run after everything else.
 
 ## Test cases and bugs
