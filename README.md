@@ -36,6 +36,8 @@ just test
 | `just test-api` | Run API tests only                   |
 | `just test-ui`  | Run UI tests only                    |
 | `just format`   | Format the codebase                  |
+| `just tc-new`   | Create the next test case            |
+| `just tc-check` | Check test cases against the tests   |
 | `just ci`       | Everything CI runs                   |
 
 ## Configuration
@@ -56,6 +58,8 @@ app/                 Toolshop compose file and nginx config
 src/api/             typed API clients, response schemas and token handling
 src/data/            test data builders
 src/fixtures/        Playwright fixtures and custom matchers
+scripts/             test case and label tooling
+test-docs/           test cases
 src/auth/            saved browser sessions
 tests/setup/         signs in once and saves sessions for UI tests
 tests/api/           API tests, safe to run fully in parallel
@@ -71,6 +75,12 @@ tests/ui/            UI tests
 - UI tests start already signed in, using sessions saved by the setup project.
 - Tests that change the shared catalog run on their own after everything else. Deleting a product clears the app cache, and concurrent product reads can fail while that happens.
 
+## Test cases and bugs
+
+- Test cases live in [test-docs](test-docs/README.md), one file per case with a `TC-NNNN` ID. Every automated test is tagged with its case, and CI checks that the two stay in sync. See the [index](test-docs/index.md).
+- Bugs found in Toolshop are filed as issues with the bug form and tracked on the [Toolshop QA board](https://github.com/users/LokeshKvms/projects/1). A test that reproduces an open bug is marked as an expected failure and linked to the issue, so a fix turns CI red until the bug is verified and closed.
+- Work is planned in [milestones](https://github.com/LokeshKvms/toolshop-playwright/milestones), each with a parent issue and sub-issues.
+
 ## Application under test
 
 [Practice Software Testing](https://github.com/testsmith-io/practice-software-testing) is made by Testsmith and is subject to its own licence. This repo does not include its source; it only runs the public Docker images locally and in CI.
@@ -80,7 +90,8 @@ tests/ui/            UI tests
 - [x] M0: skeleton, guardrails, smoke tests, CI static checks
 - [x] M1: Toolshop running in Docker locally and in CI
 - [x] M2: typed API clients and API tests
+- [ ] M2.5: GitHub workflow for test cases, bugs and planning
 - [ ] M3: page objects, fixtures and UI journeys
-- [ ] M4: Allure 3 reporting, sharding, GitHub Pages, Qase
+- [ ] M4: Allure 3 reporting, sharding, GitHub Pages
 - [ ] M5: accessibility, visual and network mocking tests
 - [ ] M6: write up and extract reusable parts
