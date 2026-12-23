@@ -13,6 +13,7 @@ app-start:
 
 app-seed:
     {{compose}} exec -T api php artisan migrate:fresh --seed --force
+    {{compose}} exec -T api php artisan cache:clear
 
 app-down:
     {{compose}} down -v
