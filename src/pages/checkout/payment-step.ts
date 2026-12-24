@@ -1,13 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 
-export type PaymentMethod = 'bank-transfer' | 'cash-on-delivery';
-
 export class PaymentStep {
   constructor(private readonly page: Page) {}
 
-  async payWith(method: PaymentMethod): Promise<string> {
+  async payOnDelivery(): Promise<string> {
     const confirm = this.page.getByTestId('finish');
-    await this.page.getByTestId('payment-method').selectOption(method);
+    await this.page.getByTestId('payment-method').selectOption('cash-on-delivery');
     await confirm.click();
     await expect(this.page.getByTestId('payment-success-message')).toBeVisible();
     await confirm.click();

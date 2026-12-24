@@ -1,9 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
-import { Header } from './header';
 import { apiResponse } from './wait';
 
 export class HomePage {
-  readonly header: Header;
   readonly productNames: Locator;
   readonly productPrices: Locator;
   private readonly cards: Locator;
@@ -11,7 +9,6 @@ export class HomePage {
   private readonly sort: Locator;
 
   constructor(private readonly page: Page) {
-    this.header = new Header(page);
     this.cards = page.locator('a[data-test^="product-"]');
     this.productNames = this.cards.getByTestId('product-name');
     this.productPrices = this.cards.getByTestId('product-price');
@@ -48,10 +45,6 @@ export class HomePage {
   async prices(): Promise<number[]> {
     const prices = await this.productPrices.allInnerTexts();
     return prices.map((price) => Number(price.replace(/[^\d.]/g, '')));
-  }
-
-  async openProduct(name: string): Promise<void> {
-    await this.productNames.filter({ hasText: name }).first().click();
   }
 
   private async reloading(path: string, action: () => Promise<unknown>): Promise<void> {

@@ -2,11 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { apiResponse } from '../wait';
 
 export class AdminProductsPage {
-  readonly title: Locator;
-
-  constructor(private readonly page: Page) {
-    this.title = page.getByTestId('page-title');
-  }
+  constructor(private readonly page: Page) {}
 
   async goto(): Promise<void> {
     const loaded = apiResponse(this.page, '/products');

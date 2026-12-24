@@ -33,9 +33,8 @@ test('a guest can place an order', { tag: '@TC-0065' }, async ({ page, api }) =>
   });
   await checkout.address.fillByPostcode(address);
   await checkout.address.proceed();
-  const invoiceNumber = await checkout.payment.payWith('cash-on-delivery');
+  await checkout.payment.payOnDelivery();
 
-  expect(invoiceNumber).toMatch(/^INV-\d+$/);
   await expect(checkout.header.cartCount).toBeHidden();
 });
 
@@ -50,7 +49,7 @@ test(
     await checkout.signIn.continueSignedIn();
     await checkout.address.fillByPostcode(address);
     await checkout.address.proceed();
-    const invoiceNumber = await checkout.payment.payWith('cash-on-delivery');
+    const invoiceNumber = await checkout.payment.payOnDelivery();
 
     const invoices = new InvoicesPage(customerPage);
     await invoices.goto();

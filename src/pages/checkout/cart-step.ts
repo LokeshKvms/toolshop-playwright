@@ -2,12 +2,10 @@ import type { Locator, Page } from '@playwright/test';
 
 export class CartLine {
   readonly quantity: Locator;
-  readonly unitPrice: Locator;
   readonly lineTotal: Locator;
 
   constructor(private readonly row: Locator) {
     this.quantity = row.getByTestId('product-quantity');
-    this.unitPrice = row.getByTestId('product-price');
     this.lineTotal = row.getByTestId('line-price');
   }
 

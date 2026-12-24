@@ -8,11 +8,9 @@ export interface PostcodeAddress {
 }
 
 export class AddressStep {
-  readonly street: Locator;
-  readonly city: Locator;
+  private readonly city: Locator;
 
   constructor(private readonly page: Page) {
-    this.street = page.getByTestId('street');
     this.city = page.getByTestId('city');
   }
 
