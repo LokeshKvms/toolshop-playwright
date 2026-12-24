@@ -19,7 +19,8 @@ export default defineConfig({
       name: 'setup',
       testDir: './tests/setup',
       testMatch: /.*\.setup\.ts/,
-      teardown: 'api-catalog',
+      teardown: 'catalog',
+      use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'api',
@@ -33,9 +34,10 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
-      name: 'api-catalog',
-      testDir: './tests/api-catalog',
+      name: 'catalog',
+      testDir: './tests/catalog',
       fullyParallel: false,
+      use: { ...devices['Desktop Chrome'] },
     },
   ],
 });

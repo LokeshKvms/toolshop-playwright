@@ -1,4 +1,9 @@
-import { test as base, type APIRequestContext } from '@playwright/test';
+import {
+  test as base,
+  type APIRequestContext,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test';
 import { UsersClient } from '../api/clients/users';
 import type { Credentials, RegisteredUser } from '../api/schemas/user';
 import { Session } from '../api/session';
@@ -22,6 +27,20 @@ interface TestFixtures {
   customerApi: Toolshop;
   adminApi: Toolshop;
   registerCustomer: () => Promise<{ account: Account; api: Toolshop }>;
+  customerPage: Page;
+  adminPage: Page;
+}
+
+const TOKEN_STORAGE_KEY = 'auth-token';
+
+async function signIn(context: BrowserContext, session: Session): Promise<void> {
+  const token = await session.accessToken();
+  await context.addInitScript(
+    ([key, value]) => {
+      window.localStorage.setItem(key, value);
+    },
+    [TOKEN_STORAGE_KEY, token] as const,
+  );
 }
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
@@ -67,6 +86,16 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   adminApi: async ({ apiContext, adminSession }, use) => {
     await use(new Toolshop(apiContext, adminSession.accessToken));
+  },
+
+  customerPage: async ({ context, page, customerSession }, use) => {
+    await signIn(context, customerSession);
+    await use(page);
+  },
+
+  adminPage: async ({ context, page, adminSession }, use) => {
+    await signIn(context, adminSession);
+    await use(page);
   },
 
   registerCustomer: async ({ apiContext }, use) => {

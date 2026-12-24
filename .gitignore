@@ -6,4 +6,3 @@ blob-report/
 allure-results/
 allure-report/
 playwright/.cache/
-playwright/.auth/
