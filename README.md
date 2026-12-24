@@ -18,8 +18,8 @@ just test
 | Command                       | What it does                            |
 | ----------------------------- | --------------------------------------- |
 | `just test`                   | Run every test                          |
-| `just test-api`               | API tests only                          |
-| `just test-ui`                | UI tests only                           |
+| `just test-api`               | API tests, then the catalog tests       |
+| `just test-ui`                | UI tests, then the catalog tests        |
 | `just check`                  | Type check, lint, format and case check |
 | `just app-seed`               | Reset the database                      |
 | `just app-down`               | Stop Toolshop and delete its data       |
@@ -32,6 +32,7 @@ app/                Toolshop compose file and nginx config
 src/api/            API clients, response schemas, token handling
 src/data/           test data builders
 src/fixtures/       Playwright fixtures and custom matchers
+src/pages/          page objects
 tests/api/          API tests, run fully in parallel
 tests/catalog/      tests that change the catalog, run last
 tests/ui/           UI tests
@@ -44,7 +45,7 @@ scripts/            test case and label tooling
 - Every response is parsed with a zod schema, which also gives the types. A missing or retyped field fails the test that read it.
 - Each worker registers its own customer, so tests never share carts or invoices.
 - Tokens last five minutes and are renewed shortly before they expire.
-- Signed-in UI tests get a token for their own customer before the app loads, so they never use the login form or share an account.
+- Signed-in UI tests put a token in place before the app loads, so they never use the login form.
 - Deleting a product flushes the app cache, and listings running at that moment can fail ([#4](https://github.com/LokeshKvms/toolshop-playwright/issues/4)). Tests that change the catalog therefore run after everything else.
 
 ## Test cases and bugs
