@@ -18,6 +18,5 @@ export const env = {
   isCi: Boolean(process.env.CI),
   users: {
     admin: { email: required('ADMIN_EMAIL'), password: required('ADMIN_PASSWORD') },
-    customer: { email: required('CUSTOMER_EMAIL'), password: required('CUSTOMER_PASSWORD') },
   },
 } as const;

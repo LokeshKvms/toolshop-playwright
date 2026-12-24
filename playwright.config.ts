@@ -37,6 +37,7 @@ export default defineConfig({
       name: 'catalog',
       testDir: './tests/catalog',
       fullyParallel: false,
+      workers: 1,
       use: { ...devices['Desktop Chrome'] },
     },
   ],
