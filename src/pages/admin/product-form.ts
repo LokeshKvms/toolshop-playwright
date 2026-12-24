@@ -12,7 +12,7 @@ export interface ProductDetails {
 
 export class ProductForm {
   readonly name: Locator;
-  readonly price: Locator;
+  private readonly price: Locator;
   readonly stock: Locator;
   readonly saved: Locator;
 

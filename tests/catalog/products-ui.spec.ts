@@ -23,6 +23,11 @@ function detailsLike(template: Product): ProductDetails {
   };
 }
 
+async function createProduct(api: Toolshop) {
+  const template = await findProduct(api);
+  return api.products.create(buildProduct(template, { stock: 10 })).then((r) => r.ok());
+}
+
 async function searchByName(api: Toolshop, name: string) {
   const { data } = await api.products.search(name).then((r) => r.ok());
   return data.filter((p) => p.name === name);
@@ -35,55 +40,82 @@ test.describe('admin product management', () => {
     const form = new ProductForm(adminPage);
     await products.goto();
 
-    await products.add();
-    await form.fill(details);
-    await form.save();
+    try {
+      await products.add();
+      await form.fill(details);
+      await form.save();
 
-    await expect(form.saved).toBeVisible();
-    const created = first(await searchByName(api, details.name), 'created product');
-    await adminApi.products.delete(created.id);
-    expect(created.price).toBe(details.price);
+      await expect(form.saved).toBeVisible();
+      const created = first(await searchByName(api, details.name), 'created product');
+      expect(created.price).toBe(details.price);
+    } finally {
+      for (const { id } of await searchByName(api, details.name)) {
+        await adminApi.products.delete(id);
+      }
+    }
+  });
+
+  test('an admin can edit a product', { tag: '@TC-0071' }, async ({ adminPage, api, adminApi }) => {
+    const created = await createProduct(api);
+    const details = detailsLike(await findProduct(api));
+    const products = new AdminProductsPage(adminPage);
+    const form = new ProductForm(adminPage);
+
+    try {
+      await products.goto();
+      await products.search(created.name);
+      await products.edit(created.name);
+      await expect(form.name).toHaveValue(created.name);
+      await form.fill(details);
+      await form.save();
+
+      await expect(form.saved).toBeVisible();
+      const updated = await api.products.get(created.id).then((r) => r.ok());
+      expect(updated).toMatchObject({ name: details.name, price: details.price });
+    } finally {
+      await adminApi.products.delete(created.id);
+    }
   });
 
   test.fail(
-    'an admin can change a price without retyping the stock',
+    'the product edit form shows the current stock',
     { tag: '@TC-0068', annotation: knownBug(39) },
     async ({ adminPage, api, adminApi }) => {
-      const created = await api.products
-        .create(buildProduct(await findProduct(api), { stock: 10 }))
-        .then((r) => r.ok());
+      const created = await createProduct(api);
       const products = new AdminProductsPage(adminPage);
       const form = new ProductForm(adminPage);
+
       try {
         await products.goto();
         await products.search(created.name);
-
         await products.edit(created.name);
         await expect(form.name).toHaveValue(created.name);
-        await expect(form.stock).toHaveValue('10');
-        await form.price.fill('42.5');
-        await form.save();
 
-        await expect(form.saved).toBeVisible();
-        const updated = await api.products.get(created.id).then((r) => r.ok());
-        expect(updated.price).toBe(42.5);
+        await expect(form.stock).toHaveValue('10');
       } finally {
         await adminApi.products.delete(created.id);
       }
     },
   );
 
-  test('an admin can delete a product', { tag: '@TC-0069' }, async ({ adminPage, api }) => {
-    const created = await api.products
-      .create(buildProduct(await findProduct(api)))
-      .then((r) => r.ok());
-    const products = new AdminProductsPage(adminPage);
-    await products.goto();
-    await products.search(created.name);
+  test(
+    'an admin can delete a product',
+    { tag: '@TC-0069' },
+    async ({ adminPage, api, adminApi }) => {
+      const created = await createProduct(api);
+      const products = new AdminProductsPage(adminPage);
 
-    await products.delete(created.name);
+      try {
+        await products.goto();
+        await products.search(created.name);
 
-    await expect(products.row(created.name)).toBeHidden();
-    await expect(await api.products.get(created.id)).toHaveStatus(404);
-  });
+        await products.delete(created.name);
+
+        await expect(products.row(created.name)).toBeHidden();
+        await expect(await api.products.get(created.id)).toHaveStatus(404);
+      } finally {
+        await adminApi.products.delete(created.id);
+      }
+    },
+  );
 });
