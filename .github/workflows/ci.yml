@@ -64,11 +64,14 @@ jobs:
           name: allure-results-${{ matrix.name }}
           path: allure-results/
           retention-days: 7
+          overwrite: true
 
   test:
     needs: shard
     if: ${{ !cancelled() && needs.shard.result != 'skipped' }}
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.pages.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -93,10 +96,11 @@ jobs:
             *) echo "History download returned $status" && exit 1 ;;
           esac
       - run: just report
-      - if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+      - if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('site/allure/index.html') != '' }}
         run: cp history.jsonl site/
       - uses: actions/upload-pages-artifact@v5
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        id: pages
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('site/allure/index.html') != '' }}
         with:
           path: site
       - uses: actions/upload-artifact@v7
@@ -105,13 +109,17 @@ jobs:
           name: report
           path: site/
           retention-days: 7
+          overwrite: true
       - if: needs.shard.result != 'success'
         run: exit 1
 
   publish:
     needs: test
-    if: ${{ !cancelled() && needs.test.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.test.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
