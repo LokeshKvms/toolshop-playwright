@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { caseIdFromTag } from '../src/cases.ts';
 
 const RESULTS_DIR = 'allure-results';
+const NO_MESSAGE = 'No error recorded. A test marked as an expected failure may have passed.';
 
 const resultSchema = z.object({
   historyId: z.string(),
@@ -64,7 +65,7 @@ export function readCaseResults(): Map<string, CaseResult> {
     const outcome = outcomeOf(result);
     const { outcome: previous, failures } = cases.get(id) ?? { outcome, failures: [] };
     if (outcome === 'failed') {
-      failures.push({ test: result.name, message: result.statusDetails.message ?? '' });
+      failures.push({ test: result.name, message: result.statusDetails.message ?? NO_MESSAGE });
     }
     const worst = outcomesWorstFirst.find((o) => o === outcome || o === previous) ?? outcome;
     cases.set(id, { outcome: worst, failures });

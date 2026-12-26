@@ -40,7 +40,13 @@ function describe(testCase: TestCase, result: CaseResult): string {
   ].join('\n\n');
 }
 
-if (failing.length > MAX_ISSUES) {
+if (failing.length === 0) {
+  report(
+    'Nightly failure: no failing case',
+    `The [nightly run](${runUrl}) failed, but no test case did. Check its log.`,
+    [LABEL],
+  );
+} else if (failing.length > MAX_ISSUES) {
   const list = failing.map(({ testCase }) => `- ${testCase.id} ${testCase.title}`).join('\n');
   report(
     'Nightly failure: many cases',
