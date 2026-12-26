@@ -1,27 +1,20 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
-import { parse, stringify } from 'yaml';
+import { stringify } from 'yaml';
 import { z } from 'zod';
+import {
+  areas,
+  caseIdFromTag,
+  caseSchema,
+  CASES_DIR,
+  readCases,
+  type TestCase,
+} from '../src/cases.ts';
+import { issueUrl } from '../src/config/links.ts';
 
-const CASES_DIR = 'test-docs/cases';
 const INDEX_FILE = 'test-docs/index.md';
-const REPO_URL = 'https://github.com/LokeshKvms/toolshop-playwright';
 const EXCLUDED_PROJECTS = new Set(['setup']);
-
-const areas = ['auth', 'catalog', 'cart', 'checkout', 'admin', 'platform'] as const;
-const types = ['api', 'ui', 'e2e'] as const;
-
-const caseSchema = z.object({
-  id: z.string().regex(/^TC-\d{4}$/),
-  title: z.string().min(1),
-  area: z.enum(areas),
-  type: z.enum(types),
-  automation: z.enum(['automated', 'manual', 'planned']),
-  bugs: z.array(z.number().int().positive()).default([]),
-});
-
-type TestCase = z.infer<typeof caseSchema> & { file: string };
 
 interface ListedTest {
   title: string;
@@ -30,30 +23,6 @@ interface ListedTest {
   caseIds: string[];
   issues: number[];
   expectedToFail: boolean;
-}
-
-function markdownFiles(dir: string): string[] {
-  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => join(dir, name));
-}
-
-function readCase(file: string): TestCase {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, 'utf8'));
-  if (!match?.[1]) {
-    throw new Error(`${file}: missing front matter`);
-  }
-  const parsed = caseSchema.safeParse(parse(match[1]));
-  if (!parsed.success) {
-    throw new Error(`${file}: ${z.prettifyError(parsed.error)}`);
-  }
-  return { ...parsed.data, file };
-}
-
-function readCases(): TestCase[] {
-  return markdownFiles(CASES_DIR)
-    .map(readCase)
-    .sort((a, b) => a.id.localeCompare(b.id));
 }
 
 const listedSpecSchema = z.object({
@@ -94,9 +63,7 @@ function listTests(): ListedTest[] {
           title: [...path, spec.title].join(' > '),
           file: spec.file,
           project: test.projectName,
-          caseIds: spec.tags
-            .map((tag) => tag.replace(/^@/, ''))
-            .filter((tag) => /^TC-\d{4}$/.test(tag)),
+          caseIds: spec.tags.map(caseIdFromTag).filter((id) => id !== undefined),
           issues: test.annotations
             .filter((a) => a.type === 'issue' && a.description)
             .map((a) => Number(/\/issues\/(\d+)$/.exec(a.description ?? '')?.[1] ?? Number.NaN)),
@@ -133,7 +100,7 @@ function renderIndex(cases: TestCase[]): string {
     );
     for (const c of inArea) {
       const link = relative(dirname(INDEX_FILE), c.file).replaceAll('\\', '/');
-      const bugs = c.bugs.map((n) => `[#${String(n)}](${REPO_URL}/issues/${String(n)})`).join(' ');
+      const bugs = c.bugs.map((n) => `[#${String(n)}](${issueUrl(n)})`).join(' ');
       lines.push(`| [${c.id}](${link}) | ${c.title} | ${c.type} | ${c.automation} | ${bugs} |`);
     }
   }
