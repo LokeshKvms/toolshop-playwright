@@ -52,7 +52,15 @@ tc-new area type +title:
     node scripts/tc.ts new {{area}} {{type}} {{title}}
 
 test *args:
+    node -e "fs.rmSync('allure-results', { recursive: true, force: true })"
     npx playwright test {{args}}
+
+report:
+    node scripts/coverage.ts
+    npx allure generate allure-results --clean
+
+open-report:
+    npx allure open site/allure
 
 test-api:
     {{just_executable()}} test --project=api
