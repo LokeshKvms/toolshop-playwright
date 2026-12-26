@@ -52,10 +52,21 @@ tc-new area type +title:
     node scripts/tc.ts new {{area}} {{type}} {{title}}
 
 test *args:
+    node -e "fs.rmSync('allure-results', { recursive: true, force: true })"
     npx playwright test {{args}}
+
+report:
+    node scripts/coverage.ts
+    npx allure generate allure-results --clean
+
+open-report:
+    npx allure open site/allure
 
 test-api:
     {{just_executable()}} test --project=api
+
+test-visual *args:
+    docker run --rm --network toolshop_default -v "{{justfile_directory()}}:/work" -w /work -e CI -e VISUAL=1 mcr.microsoft.com/playwright:v{{`node -p "require('@playwright/test/package.json').version"`}}-noble npx playwright test --no-deps --project=visual {{args}}
 
 test-ui:
     {{just_executable()}} test --project=ui

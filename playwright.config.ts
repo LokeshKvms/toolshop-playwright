@@ -1,13 +1,24 @@
 import { defineConfig, devices } from '@playwright/test';
 import { env } from './src/config/env';
 
+const visualProject = {
+  name: 'visual',
+  testDir: './tests/visual',
+  use: {
+    ...devices['Desktop Chrome'],
+    launchOptions: {
+      args: ['--host-resolver-rules=MAP localhost:4200 ui:4200,MAP localhost:8091 web:80'],
+    },
+  },
+};
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   forbidOnly: env.isCi,
   retries: env.isCi ? 2 : 0,
   ...(env.isCi ? { workers: 2 } : {}),
-  reporter: env.isCi ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  reporter: [['list'], ['allure-playwright', { reportAnnotations: false }]],
   use: {
     baseURL: env.baseUrl,
     trace: 'on-first-retry',
@@ -19,7 +30,8 @@ export default defineConfig({
       name: 'setup',
       testDir: './tests/setup',
       testMatch: /.*\.setup\.ts/,
-      teardown: 'api-catalog',
+      teardown: 'catalog',
+      use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'api',
@@ -33,9 +45,12 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
-      name: 'api-catalog',
-      testDir: './tests/api-catalog',
+      name: 'catalog',
+      testDir: './tests/catalog',
       fullyParallel: false,
+      workers: 1,
+      use: { ...devices['Desktop Chrome'] },
     },
+    ...(env.visual ? [visualProject] : []),
   ],
 });

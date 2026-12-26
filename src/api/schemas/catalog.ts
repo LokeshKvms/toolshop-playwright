@@ -88,6 +88,7 @@ export interface NewProduct {
   product_image_id: string;
   is_location_offer: boolean;
   is_rental: boolean;
+  stock?: number;
 }
 
 export interface ProductQuery {

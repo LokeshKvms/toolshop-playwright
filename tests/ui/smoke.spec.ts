@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../src/fixtures';
 
 test('home page lists products', { tag: '@TC-0039' }, async ({ page }) => {
   await page.goto('/');

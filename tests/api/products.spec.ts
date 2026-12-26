@@ -87,6 +87,16 @@ test.describe('product search', () => {
 });
 
 test.fail(
+  'search finds a product by its full name',
+  { tag: '@TC-0070', annotation: knownBug(38) },
+  async ({ api }) => {
+    const { data } = await api.products.search('Tape Measure 5m').then((r) => r.ok());
+
+    expect(data.map((p) => p.name)).toContain('Tape Measure 5m');
+  },
+);
+
+test.fail(
   'search and related results use the listing product shape',
   { tag: '@TC-0055', annotation: knownBug(3) },
   async ({ api }) => {
