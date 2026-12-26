@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { defineConfig } from 'allure';
 import { readCases } from './src/cases.ts';
 
@@ -12,6 +13,6 @@ export default defineConfig({
     awesome: { options: { groupBy: ['feature'] } },
   },
   qualityGate: {
-    rules: [{ maxFailures: 0, minTestsCount: automatedCases }],
+    rules: [{ maxFailures: 0, ...(process.env.CI ? { minTestsCount: automatedCases } : {}) }],
   },
 });
