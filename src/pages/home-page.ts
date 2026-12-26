@@ -4,6 +4,7 @@ import { apiResponse } from './wait';
 export class HomePage {
   readonly productNames: Locator;
   readonly productPrices: Locator;
+  readonly loadingCards: Locator;
   private readonly cards: Locator;
   private readonly searchQuery: Locator;
   private readonly sort: Locator;
@@ -12,6 +13,7 @@ export class HomePage {
     this.cards = page.locator('a[data-test^="product-"]');
     this.productNames = this.cards.getByTestId('product-name');
     this.productPrices = this.cards.getByTestId('product-price');
+    this.loadingCards = page.locator('.card.skeleton');
     this.searchQuery = page.getByTestId('search-query');
     this.sort = page.getByTestId('sort');
   }
