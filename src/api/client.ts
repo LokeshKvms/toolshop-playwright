@@ -1,4 +1,4 @@
-import type { APIRequestContext } from '@playwright/test';
+import { test, type APIRequestContext } from '@playwright/test';
 import type { z } from 'zod';
 import { ApiResult } from './result';
 
@@ -29,14 +29,27 @@ export abstract class ApiClient {
     if (this.token) {
       headers.Authorization = `Bearer ${await this.token()}`;
     }
-    const response = await this.request.fetch(path, {
-      method,
-      headers,
-      ...(data === undefined ? {} : { data }),
-      ...(query ? { params: toParams(query) } : {}),
+    const response = await test.step(`${method} ${path}`, async () => {
+      if (data !== undefined) {
+        await test.info().attach('Request', json(JSON.stringify(data)));
+      }
+      const received = await this.request.fetch(path, {
+        method,
+        headers,
+        ...(data === undefined ? {} : { data }),
+        ...(query ? { params: toParams(query) } : {}),
+      });
+      await test
+        .info()
+        .attach(`Response ${String(received.status())}`, json(await received.text()));
+      return received;
     });
     return new ApiResult(response, schema);
   }
+}
+
+function json(body: string) {
+  return { body, contentType: 'application/json' };
 }
 
 function toParams(query: object): Record<string, string | number | boolean> {

@@ -7,7 +7,7 @@ export default defineConfig({
   forbidOnly: env.isCi,
   retries: env.isCi ? 2 : 0,
   ...(env.isCi ? { workers: 2 } : {}),
-  reporter: env.isCi ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  reporter: [['list'], ['allure-playwright', { reportAnnotations: false }]],
   use: {
     baseURL: env.baseUrl,
     trace: 'on-first-retry',
