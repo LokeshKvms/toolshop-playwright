@@ -30,6 +30,9 @@ export abstract class ApiClient {
       headers.Authorization = `Bearer ${await this.token()}`;
     }
     const response = await test.step(`${method} ${path}`, async () => {
+      if (query) {
+        await test.info().attach('Query', json(JSON.stringify(query)));
+      }
       if (data !== undefined) {
         await test.info().attach('Request', json(JSON.stringify(data)));
       }
