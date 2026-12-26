@@ -4,6 +4,9 @@
 - name: type:task
   color: '1d76db'
   description: Framework, CI or documentation work
+- name: type:run
+  color: '0e8a16'
+  description: Manual test run
 - name: area:auth
   color: 'c5def5'
   description: Registration, login and profile

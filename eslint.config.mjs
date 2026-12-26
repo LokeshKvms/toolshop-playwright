@@ -5,14 +5,7 @@ import playwright from 'eslint-plugin-playwright';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores([
-    'node_modules/',
-    'test-results/',
-    'playwright-report/',
-    'blob-report/',
-    'allure-results/',
-    'allure-report/',
-  ]),
+  globalIgnores(['node_modules/', 'test-results/', 'allure-results/', 'site/']),
   js.configs.recommended,
   {
     files: ['**/*.ts'],
@@ -23,6 +16,7 @@ export default defineConfig([
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    rules: { 'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }] },
   },
   {
     files: ['tests/**/*.ts'],

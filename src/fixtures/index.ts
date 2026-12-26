@@ -4,11 +4,14 @@ import {
   type BrowserContext,
   type Page,
 } from '@playwright/test';
+import * as allure from 'allure-js-commons';
 import { UsersClient } from '../api/clients/users';
 import type { Credentials, RegisteredUser } from '../api/schemas/user';
 import { Session } from '../api/session';
 import { Toolshop } from '../api/toolshop';
+import { caseIdFromTag, readCases } from '../cases';
 import { env } from '../config/env';
+import { caseUrl } from '../config/links';
 import { buildUser } from '../data/users';
 
 export interface Account extends Credentials {
@@ -23,6 +26,7 @@ interface WorkerFixtures {
 }
 
 interface TestFixtures {
+  caseLink: undefined;
   api: Toolshop;
   customerApi: Toolshop;
   adminApi: Toolshop;
@@ -43,7 +47,23 @@ async function signIn(context: BrowserContext, session: Session): Promise<void> 
   );
 }
 
+const casesById = new Map(readCases().map((c) => [c.id, c]));
+
 export const test = base.extend<TestFixtures, WorkerFixtures>({
+  caseLink: [
+    async ({}, use, testInfo) => {
+      for (const tag of testInfo.tags) {
+        const testCase = casesById.get(caseIdFromTag(tag) ?? '');
+        if (testCase) {
+          await allure.tms(caseUrl(testCase.file), testCase.id);
+          await allure.feature(testCase.area);
+        }
+      }
+      await use(undefined);
+    },
+    { auto: true },
+  ],
+
   apiContext: [
     async ({ playwright }, use) => {
       const context = await playwright.request.newContext({ baseURL: env.apiUrl });
