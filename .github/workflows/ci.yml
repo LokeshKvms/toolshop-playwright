@@ -39,11 +39,13 @@ jobs:
       matrix:
         include:
           - name: main-1
-            args: --project=api --project=ui --shard=1/2
+            command: test --no-deps --project=api --project=ui --shard=1/2
           - name: main-2
-            args: --project=api --project=ui --shard=2/2
+            command: test --no-deps --project=api --project=ui --shard=2/2
           - name: catalog
-            args: --project=catalog
+            command: test --no-deps --project=catalog
+          - name: visual
+            command: test-visual
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -54,8 +56,9 @@ jobs:
       - run: npm ci
       - run: cp .env.example .env
       - run: just app-up
-      - run: npx playwright install --with-deps chromium
-      - run: just test --no-deps ${{ matrix.args }}
+      - if: matrix.name != 'visual'
+        run: npx playwright install --with-deps chromium
+      - run: just ${{ matrix.command }}
       - if: failure()
         run: just app-logs --tail=200
       - uses: actions/upload-artifact@v7
