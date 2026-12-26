@@ -16,6 +16,7 @@ export const env = {
   baseUrl: process.env.BASE_URL ?? 'http://localhost:4200',
   apiUrl: process.env.API_URL ?? 'http://localhost:8091',
   isCi: Boolean(process.env.CI),
+  visual: Boolean(process.env.VISUAL),
   users: {
     admin: { email: required('ADMIN_EMAIL'), password: required('ADMIN_PASSWORD') },
   },

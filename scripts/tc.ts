@@ -47,6 +47,7 @@ function listTests(): ListedTest[] {
   const cli = join('node_modules', '@playwright', 'test', 'cli.js');
   const output = execFileSync(process.execPath, [cli, 'test', '--list', '--reporter=json'], {
     encoding: 'utf8',
+    env: { ...process.env, VISUAL: '1' },
     maxBuffer: 64 * 1024 * 1024,
   });
   const report = JSON.parse(output) as { suites: ListedSuite[] };

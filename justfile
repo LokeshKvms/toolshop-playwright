@@ -65,6 +65,9 @@ open-report:
 test-api:
     {{just_executable()}} test --project=api
 
+test-visual *args:
+    docker run --rm --network toolshop_default -v "{{justfile_directory()}}:/work" -w /work -e CI -e VISUAL=1 mcr.microsoft.com/playwright:v{{`node -p "require('@playwright/test/package.json').version"`}}-noble npx playwright test --no-deps --project=visual {{args}}
+
 test-ui:
     {{just_executable()}} test --project=ui
 

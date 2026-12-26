@@ -39,11 +39,13 @@ jobs:
       matrix:
         include:
           - name: main-1
-            args: --project=api --project=ui --shard=1/2
+            command: test --no-deps --project=api --project=ui --shard=1/2
           - name: main-2
-            args: --project=api --project=ui --shard=2/2
+            command: test --no-deps --project=api --project=ui --shard=2/2
           - name: catalog
-            args: --project=catalog
+            command: test --no-deps --project=catalog
+          - name: visual
+            command: test-visual
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -54,8 +56,9 @@ jobs:
       - run: npm ci
       - run: cp .env.example .env
       - run: just app-up
-      - run: npx playwright install --with-deps chromium
-      - run: just test --no-deps ${{ matrix.args }}
+      - if: matrix.name != 'visual'
+        run: npx playwright install --with-deps chromium
+      - run: just ${{ matrix.command }}
       - if: failure()
         run: just app-logs --tail=200
       - uses: actions/upload-artifact@v7
@@ -64,11 +67,14 @@ jobs:
           name: allure-results-${{ matrix.name }}
           path: allure-results/
           retention-days: 7
+          overwrite: true
 
   test:
     needs: shard
     if: ${{ !cancelled() && needs.shard.result != 'skipped' }}
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.pages.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -93,10 +99,11 @@ jobs:
             *) echo "History download returned $status" && exit 1 ;;
           esac
       - run: just report
-      - if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+      - if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('site/allure/index.html') != '' }}
         run: cp history.jsonl site/
       - uses: actions/upload-pages-artifact@v5
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        id: pages
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('site/allure/index.html') != '' }}
         with:
           path: site
       - uses: actions/upload-artifact@v7
@@ -105,13 +112,17 @@ jobs:
           name: report
           path: site/
           retention-days: 7
+          overwrite: true
       - if: needs.shard.result != 'success'
         run: exit 1
 
   publish:
     needs: test
-    if: ${{ !cancelled() && needs.test.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.test.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

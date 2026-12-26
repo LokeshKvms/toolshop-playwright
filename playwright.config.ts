@@ -1,6 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
 import { env } from './src/config/env';
 
+const visualProject = {
+  name: 'visual',
+  testDir: './tests/visual',
+  use: {
+    ...devices['Desktop Chrome'],
+    launchOptions: {
+      args: ['--host-resolver-rules=MAP localhost:4200 ui:4200,MAP localhost:8091 web:80'],
+    },
+  },
+};
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -40,5 +51,6 @@ export default defineConfig({
       workers: 1,
       use: { ...devices['Desktop Chrome'] },
     },
+    ...(env.visual ? [visualProject] : []),
   ],
 });
